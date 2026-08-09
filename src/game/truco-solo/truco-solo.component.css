@@ -1,0 +1,2256 @@
+/* ── Google Fonts ─────────────────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap');
+
+/* ── Variables ────────────────────────────────────────────────────────────── */
+:host {
+  --green-felt: #0c4a0c;
+  --green-mid: #0e5c0e;
+  --green-light: #1a7a1a;
+  --gold: #c89030;
+  --cream: #f5e6c8;
+  --cream-dark: #d4c4a0;
+  --red-back: #7a1a1a;
+  --panel-bg: #0d0b08;
+  --divider: #5a4020;
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-data: 'VT323', monospace;
+  --log-text-size: 17px;
+  display: block;
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+/* ── Root layout ──────────────────────────────────────────────────────────── */
+.root {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background-color: black;
+  position: relative;
+  overflow: hidden;
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* ── Paneles laterales ────────────────────────────────────────────────────── */
+.side-panel {
+  width: 178px;
+  flex-shrink: 0;
+  background: var(--panel-bg);
+  display: flex;
+  flex-direction: column;
+  padding: 12px 10px;
+  gap: 8px;
+  z-index: 10;
+  min-height: 0;
+  overflow-y: auto; /* en pantallas bajas permite scrollear hasta el botón Volver */
+}
+
+.left-panel {
+  border-right: 2px solid var(--divider);
+  z-index: 30;
+}
+
+.right-panel {
+  border-left: 2px solid var(--divider);
+}
+
+/* ── Botones de acción ────────────────────────────────────────────────────── */
+.btn-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* Cantos abajo a la izquierda, a la altura de las cartas del jugador.
+     order alto → renderiza último; margin-top:auto lo empuja al fondo del panel. */
+  order: 99;
+  margin-top: auto;
+}
+
+.action-btn {
+  font-family: var(--font-data);
+  font-size: 20px;
+  letter-spacing: 1px;
+  color: var(--btn-color, #aaa);
+  background: #1e1a14;
+  border: 1px solid #3a3020;
+  padding: 8px 6px;
+  cursor: pointer;
+  transition: background 0.12s, transform 0.08s;
+  text-align: center;
+  border-radius: 3px;
+}
+
+.action-btn:not(.disabled):hover {
+  background: #2e2818;
+  transform: scale(1.03);
+}
+
+.action-btn:not(.disabled):active {
+  transform: scale(0.97);
+}
+
+.action-btn.disabled {
+  color: #3a3020;
+  border-color: #1e1a10;
+  cursor: not-allowed;
+}
+
+/* ── Arena central ────────────────────────────────────────────────────────── */
+.arena {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  position: relative;
+  overflow: visible;
+  padding-top: 148px;
+  /* espacio para el sprite del rival */
+}
+
+/* ── Zona rival (fuera de la perspectiva, arriba) ─────────────────────────── */
+.rival-zone {
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  z-index: 1; /* el rival va detrás de la mesa (la mesa tiene z-index 2) */
+}
+
+.rival-portrait {
+  width: 420px;
+  height: 260px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: visible;
+  box-shadow: none;
+}
+
+.rival-label {
+  font-family: var(--font-data);
+  font-size: 16px;
+  color: #aaa;
+  background: #00000099;
+  padding: 2px 8px;
+  border-radius: 3px;
+  white-space: nowrap;
+  position: absolute;
+  left: -130px;
+  top: 40%;
+}
+
+/* ── Burbuja de diálogo ───────────────────────────────────────────────────── */
+.bubble {
+  position: absolute;
+  top: 80px;
+  left: calc(100% + 12px);
+  background: #fffff0;
+  border: 2px solid #333;
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-family: var(--font-data);
+  font-size: 20px;
+  color: #111;
+  white-space: nowrap;
+  animation: bubblePop 0.18s ease-out;
+}
+
+.bubble-tail {
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border: 7px solid transparent;
+  border-right-color: #333;
+}
+
+/* Burbuja del jugador: centrada arriba de su mano, con la colita apuntando hacia abajo. */
+.bubble-humano {
+  top: auto;
+  bottom: 186px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+}
+.bubble-humano .bubble-tail {
+  right: auto;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  border: 7px solid transparent;
+  border-top-color: #333;
+}
+
+@keyframes bubblePop {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ── Mesa en perspectiva CSS ──────────────────────────────────────────────── */
+.table-wrap {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: center; /* mobile: mesa centrada verticalmente. Desktop la sube (media query). */
+  justify-content: center;
+  perspective: 860px;
+  perspective-origin: 50% 5%;
+  margin-top: 10px;
+  position: relative;
+  z-index: 2; /* la mesa tapa la parte baja del rival -> efecto "sentado del otro lado" (desktop) */
+}
+
+.table-surface {
+  width: 600px;
+  height: 440px;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 35%, #145c14 0%, var(--green-felt) 60%, #082808 100%);
+  border: 3px solid #2a7a2a;
+  border-radius: 26px;
+  box-shadow:
+    inset 0 0 50px #041204,
+    0 6px 32px #000a;
+  transform: rotateX(26deg);
+  transform-origin: 50% 0%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Textura de paño */
+  background-image:
+    radial-gradient(ellipse 80% 55% at 50% 35%, #145c14 0%, var(--green-felt) 60%, #082808 100%),
+    repeating-linear-gradient(90deg, transparent 0px, transparent 3px, #ffffff05 3px, #ffffff05 4px);
+}
+
+/* ── Cartas rival (reverso) ───────────────────────────────────────────────── */
+.rival-hand {
+  display: flex;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.card-back {
+  width: 34px;
+  height: 50px;
+  background: var(--red-back);
+  border: 1.5px solid #eee;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffdddd;
+  font-family: var(--font-data);
+  font-size: 16px;
+  box-shadow: 1px 2px 6px #0009;
+  transition: opacity 0.2s;
+}
+
+.card-back-img {
+  height: 92px;
+  width: auto;
+  border-radius: 4px;
+  box-shadow: 1px 2px 6px #0009;
+  transition: opacity 0.2s, width 0.2s;
+}
+
+.card-back.hidden,
+.card-back-img.hidden {
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.rival-card-face-wrap {
+  position: relative;
+  display: inline-block;
+  transition: opacity 0.2s, transform 0.25s ease;
+}
+
+.rival-card-face-wrap.hidden {
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.rival-card-face-img {
+  height: 92px;
+  width: auto;
+  border-radius: 4px;
+  box-shadow:
+    1px 2px 6px #0009,
+    0 0 0 2px #66dd88,
+    0 0 14px #66dd8866;
+  display: block;
+}
+
+
+
+/* ── Bazas ────────────────────────────────────────────────────────────────── */
+.bazas {
+  position: absolute;
+  top: 58%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: 16px;
+}
+
+.baza-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.baza-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  font-family: var(--font-data);
+  transition: background 0.15s;
+  box-shadow: 1px 2px 5px #0008;
+}
+
+/* Carta máquina — zona lejana (más pequeña por perspectiva) */
+.far-card {
+  width: 44px;
+  height: 62px;
+  background: var(--green-light);
+  border: 1px solid #4aaa4a;
+  font-size: 10px;
+  color: #1a4a1a;
+}
+
+.far-card.played {
+  background: var(--cream-dark);
+  border-color: #998840;
+  color: #111;
+}
+
+.far-card.pending {
+  background: #ffe880;
+  border-color: #cc9900;
+  color: #333;
+}
+
+/* Carta jugador — zona cercana (tamaño completo) */
+.near-card {
+  width: 72px;
+  height: 100px;
+  background: var(--green-light);
+  border: 1px solid #4aaa4a;
+  font-size: 13px;
+  color: #1a4a1a;
+}
+
+.near-card.played {
+  background: var(--cream-dark);
+  border-color: #998840;
+  color: #111;
+}
+
+.baza-card .card-num {
+  font-size: 1.5em;
+  font-weight: bold;
+  line-height: 1;
+}
+
+.baza-card .card-palo {
+  font-size: 0.85em;
+  margin-top: 2px;
+}
+
+.baza-card .card-val {
+  font-size: 0.7em;
+  color: #666;
+  margin-top: 1px;
+}
+
+.baza-empty-label {
+  font-size: 0.65em;
+  opacity: 0.4;
+  letter-spacing: 1px;
+}
+
+.baza-winner {
+  font-family: var(--font-data);
+  font-size: 14px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #00000099;
+}
+
+.winner-human {
+  color: #aaffaa;
+}
+
+.winner-maq {
+  color: #ffaaaa;
+}
+
+.winner-parda {
+  color: #ffff88;
+}
+
+/* ── Badge de turno ───────────────────────────────────────────────────────── */
+.turno-badge {
+  position: absolute;
+  top: 88%;
+  left: 50%;
+  transform: translateX(-50%);
+
+  font-family: var(--font-data);
+  font-size: 15px;
+  color: #ffff88;
+
+  background: #000000cc;
+  padding: 4px 14px;
+  border-radius: 4px;
+
+  white-space: nowrap;
+  z-index: 30;
+}
+
+.zone-label {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  letter-spacing: 1px;
+  color: #aaffaa;
+  background: #00000066;
+  padding: 2px 6px;
+  border-radius: 2px;
+}
+
+/* ── Abanico ──────────────────────────────────────────────────────────────── */
+.fan-wrap {
+  position: relative;
+  height: 160px;
+  width: 340px;
+  margin-top: 6px;
+  flex-shrink: 0;
+  z-index: 3; /* por encima de la mesa (z-index 2) para que las cartas sean clickeables */
+}
+
+.fan-card {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 90px;
+  height: 130px;
+  margin-left: -45px;
+
+  transform: translateX(var(--xoff)) rotate(var(--angle)) translateY(0px);
+  transform-origin: bottom center;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.15s cubic-bezier(.22, 1, .36, 1);
+
+  background: transparent;
+  border: none;
+  box-shadow: none;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fan-card-img {
+  width: 130%;
+  height: 130%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.baza-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Cada ranura reserva el alto de una carta aunque esté vacía. Sin esto, al abrir
+   la baza tu carta queda "flotando" arriba (lado máquina) hasta que la máquina
+   juega y recién ahí se acomoda — se notaba con el delay de "máquina pensando". */
+.baza-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.baza-slot.far-slot {
+  min-height: 116px;
+}
+.baza-slot.near-slot {
+  min-height: 126px;
+}
+
+.fan-card:hover:not(.hidden):not(.played-out) {
+  transform: translateX(var(--xoff)) rotate(var(--angle)) translateY(-20px);
+  box-shadow: 3px 7px 18px #0009;
+}
+
+.fan-card:active:not(.hidden):not(.played-out) {
+  transform: translateX(var(--xoff)) rotate(var(--angle)) translateY(-10px) scale(0.96);
+}
+
+.fan-card.hidden,
+.fan-card.played-out {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(var(--xoff)) rotate(var(--angle)) translateY(40px);
+}
+
+.card-corner {
+  position: absolute;
+  font-size: 15px;
+  font-weight: bold;
+  color: #111;
+  line-height: 1;
+}
+
+.card-corner.tl {
+  top: 5px;
+  left: 6px;
+}
+
+.card-corner.br {
+  bottom: 5px;
+  right: 6px;
+  transform: rotate(180deg);
+}
+
+.card-palo-center {
+  font-size: 28px;
+  color: #111;
+  line-height: 1;
+}
+
+.card-palo-name {
+  font-size: 12px;
+  color: #444;
+}
+
+.card-val-fan {
+  font-size: 10px;
+  color: #777;
+}
+
+/* ── Panel derecho ────────────────────────────────────────────────────────── */
+.scoreboard {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid var(--divider);
+  padding: 8px 6px;
+  background: #0d0b08;
+  border-radius: 4px;
+}
+
+.score-title {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: var(--gold);
+  letter-spacing: 1px;
+  text-align: center;
+  border-bottom: 1px solid var(--divider);
+  padding-bottom: 4px;
+}
+
+.score-row {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-data);
+  font-size: 19px;
+}
+
+.score-vos {
+  color: #66dd44;
+}
+
+.score-maq {
+  color: #dd4433;
+}
+
+.tally-svg {
+  width: 100%;
+  height: 108px;
+  border-top: 1px solid #3a2a0a;
+  padding-top: 2px;
+}
+
+.state-section {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  border-top: 1px solid var(--divider);
+  padding-top: 7px;
+}
+
+.state-title {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+
+.envido-title {
+  color: #55aadd;
+}
+
+.truco-title {
+  color: #ddcc44;
+}
+
+.state-text {
+  font-family: var(--font-data);
+  font-size: var(--log-text-size);
+  color: #bbb;
+  line-height: 1.3;
+}
+
+.back-btn {
+  margin-top: auto;
+  font-family: var(--font-data);
+  font-size: 19px;
+  color: #aa6633;
+  background: #1a1208;
+  border: 1px solid var(--divider);
+  padding: 8px 6px;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: background 0.12s;
+}
+
+.back-btn:hover {
+  background: #2a1e10;
+}
+
+/* ── Game Over Overlay ────────────────────────────────────────────────────── */
+.game-over-overlay {
+  position: absolute;
+  inset: 0;
+  background: #000000cc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn 0.3s ease;
+}
+
+/* ── Derrota final del Mandinga: se despide y se desvanece antes de los créditos ── */
+.derrota-final {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+  padding: 16px;
+}
+
+.derrota-final-img {
+  max-width: min(420px, 60vw);
+  max-height: min(340px, 45vh);
+  object-fit: contain;
+  filter: drop-shadow(0 0 30px rgba(255, 60, 30, 0.5));
+  animation: derrotaDesvanecer 5s ease-in forwards;
+}
+
+.derrota-final-texto {
+  font-size: 22px;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  color: #ffcc88;
+  text-shadow: 0 0 12px rgba(255, 120, 40, 0.7);
+  opacity: 0;
+  animation: derrotaTextoIn 0.9s ease 0.7s forwards;
+}
+
+.derrota-final-sub {
+  font-size: 14px;
+  color: #cc8866;
+  opacity: 0;
+  animation: derrotaTextoIn 0.9s ease 1.6s forwards;
+}
+
+@keyframes derrotaDesvanecer {
+  0%   { opacity: 0; transform: translateY(10px); filter: grayscale(0) blur(0); }
+  12%  { opacity: 1; transform: translateY(0); }
+  55%  { opacity: 1; transform: translateY(0); filter: grayscale(0.2) blur(0); }
+  100% { opacity: 0; transform: translateY(-45px) scale(1.04); filter: grayscale(1) blur(6px); }
+}
+
+@keyframes derrotaTextoIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.game-over-box {
+  background: #0a0703;
+  border: 3px solid var(--divider);
+  border-radius: 12px;
+  padding: 44px 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  box-shadow: 0 0 70px #00000099;
+  animation: slideUp 0.32s cubic-bezier(.22, 1, .36, 1);
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(36px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.go-title {
+  font-family: var(--font-pixel);
+  font-size: 34px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.go-win {
+  color: #ffdd44;
+  text-shadow: 0 0 18px #ffdd4455;
+}
+
+.go-lose {
+  color: #ff6633;
+  text-shadow: 0 0 18px #ff663355;
+}
+
+.go-subtitle {
+  font-family: var(--font-data);
+  font-size: 19px;
+  color: #ccc;
+  text-align: center;
+}
+
+.go-btn-row {
+  display: flex;
+  gap: 18px;
+  margin-top: 8px;
+}
+
+.go-btn {
+  font-family: var(--font-data);
+  font-size: 21px;
+  padding: 11px 26px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.12s, transform 0.1s;
+}
+
+.go-btn:active {
+  transform: scale(0.96);
+}
+
+.go-btn-play {
+  background: #1a4a1a;
+  border: 2px solid #44bb44;
+  color: #66ee66;
+}
+
+.go-btn-play:hover {
+  background: #286628;
+}
+
+.go-btn-exit {
+  background: #4a1a1a;
+  border: 2px solid #bb4444;
+  color: #ee6666;
+}
+
+.go-btn-exit:hover {
+  background: #662828;
+}
+
+/* ── Toast ────────────────────────────────────────────────────────────────── */
+.toast {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #880000;
+  border: 1px solid #ff4444;
+  color: #ffcccc;
+  font-family: var(--font-data);
+  font-size: 15px;
+  padding: 9px 22px;
+  border-radius: 4px;
+  z-index: 200;
+  animation: toastIn 0.2s ease;
+}
+
+/* Aviso amigable (reglas del juego) — lado izquierdo, tono cálido en vez de error rojo. */
+.toast.toast-info {
+  left: 18px;
+  transform: none;
+  background: #14331a;
+  border-color: #4a8a3a;
+  color: #c8efc0;
+  max-width: 230px;
+  text-align: center;
+  animation: toastInLeft 0.2s ease;
+}
+
+@keyframes toastInLeft {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.nueva-mano-countdown {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(20, 10, 4, 0.82);
+  border: 1px solid #7a4a18;
+  color: #c89030;
+  font-family: var(--font-data, monospace);
+  font-size: 14px;
+  letter-spacing: 2px;
+  padding: 7px 24px;
+  border-radius: 4px;
+  z-index: 9998;
+  pointer-events: none;
+}
+
+.salpicadura-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 20, 40, 0.55);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 80px;
+  z-index: 100000;
+  pointer-events: all;
+}
+
+.salpicadura-box {
+  background: rgba(8, 30, 55, 0.92);
+  border: 2px solid #44aaff;
+  color: #dff4ff;
+  padding: 16px 28px;
+  border-radius: 8px;
+  text-align: center;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  max-width: min(92vw, 640px);
+}
+
+.salpicadura-titulo {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  line-height: 1.6;
+  color: #7fd4ff;
+}
+
+.salpicadura-sub {
+  margin-top: 8px;
+  font-family: var(--font-data);
+  font-size: 18px;
+  letter-spacing: 0.5px;
+  line-height: 1.35;
+}
+
+.trampa-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 20, 22, 0.6);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 80px;
+  z-index: 100000;
+  pointer-events: all;
+}
+
+.trampa-box {
+  background: rgba(55, 55, 58, 0.95);
+  border: 2px solid #9a9a9f;
+  color: #ececec;
+  padding: 16px 28px;
+  border-radius: 8px;
+  text-align: center;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  max-width: min(92vw, 640px);
+}
+
+.trampa-texto {
+  font-family: var(--font-data);
+  font-size: 18px;
+  letter-spacing: 0.5px;
+  line-height: 1.35;
+  color: #f0f0f0;
+}
+
+.destello-box {
+  background: rgba(35, 30, 15, 0.94);
+  border-color: #f5e6a8;
+  color: #fff8dc;
+  box-shadow: 0 8px 32px rgba(255, 230, 120, 0.25);
+}
+
+.destello-titulo {
+  color: #ffe566;
+}
+
+.destello-sub {
+  color: #f5e6a8;
+}
+
+.baza-card-img.espejismo-parpadeo {
+  animation: espejismo-flash 0.28s ease-out;
+  filter: brightness(1.35) saturate(1.1);
+}
+
+.remolino-card-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.remolino-card-wrap.remolino-animando .baza-card-img {
+  animation: remolino-vortex 0.9s ease-in-out forwards;
+  filter: drop-shadow(0 0 14px rgba(68, 170, 255, 0.85));
+  z-index: 2;
+  position: relative;
+}
+
+.remolino-vortex {
+  position: absolute;
+  inset: -18%;
+  border-radius: 50%;
+  border: 2px solid rgba(120, 210, 255, 0.55);
+  box-shadow:
+    0 0 18px rgba(68, 170, 255, 0.45),
+    inset 0 0 24px rgba(30, 120, 200, 0.35);
+  animation: remolino-anillo 0.9s ease-in-out forwards;
+  pointer-events: none;
+}
+
+@keyframes remolino-vortex {
+  0% {
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  35% {
+    transform: rotate(-120deg) scale(0.88);
+    opacity: 0.55;
+  }
+  70% {
+    transform: rotate(240deg) scale(1.06);
+    opacity: 0.75;
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes remolino-anillo {
+  0% {
+    transform: scale(0.7) rotate(0deg);
+    opacity: 0.2;
+  }
+  50% {
+    transform: scale(1.15) rotate(180deg);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.3) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.fan-card-img-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.fan-card.rasguno-animando {
+  z-index: 30;
+}
+
+.fan-card.rasguno-animando .fan-card-img {
+  animation: rasguno-ara 0.85s ease-in-out forwards;
+  filter: drop-shadow(0 0 12px rgba(190, 45, 45, 0.9));
+}
+
+.fan-card.rasguno-debilitada .fan-card-img {
+  animation: rasguno-revelar 0.45s ease-out forwards;
+}
+
+.rasguno-garras {
+  position: absolute;
+  inset: 8% 12%;
+  pointer-events: none;
+  background:
+    linear-gradient(125deg, transparent 42%, rgba(220, 60, 60, 0.85) 43%, rgba(220, 60, 60, 0.85) 46%, transparent 47%),
+    linear-gradient(55deg, transparent 52%, rgba(180, 40, 40, 0.75) 53%, rgba(180, 40, 40, 0.75) 56%, transparent 57%),
+    linear-gradient(165deg, transparent 38%, rgba(200, 50, 50, 0.7) 39%, rgba(200, 50, 50, 0.7) 42%, transparent 43%);
+  opacity: 0;
+  animation: rasguno-rayas 0.85s ease-in-out forwards;
+}
+
+@keyframes rasguno-ara {
+  0% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+    filter: brightness(1);
+  }
+  18% {
+    transform: scale(0.93) rotate(-7deg);
+    opacity: 0.85;
+    filter: brightness(0.72) saturate(0.65);
+  }
+  38% {
+    transform: scale(1.04) rotate(6deg);
+    opacity: 0.7;
+    filter: brightness(0.55) saturate(0.45);
+  }
+  58% {
+    transform: scale(0.9) rotate(-4deg);
+    opacity: 0.55;
+    filter: brightness(0.45) sepia(0.35);
+  }
+  78% {
+    transform: scale(1.02) rotate(2deg);
+    opacity: 0.75;
+    filter: brightness(0.65);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+    filter: brightness(0.88) saturate(0.85);
+  }
+}
+
+@keyframes rasguno-rayas {
+  0%, 100% { opacity: 0; transform: scale(0.85); }
+  25%, 55% { opacity: 0.95; transform: scale(1); }
+  70% { opacity: 0.35; transform: scale(1.05); }
+}
+
+@keyframes rasguno-revelar {
+  0% {
+    transform: scale(0.92);
+    filter: brightness(0.55) grayscale(0.35);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes espejismo-flash {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.92) rotate(-2deg);
+    filter: brightness(2) blur(1px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+    filter: brightness(1.35) saturate(1.1);
+  }
+}
+
+.fan-card-back {
+  object-fit: cover;
+}
+
+/* SOLO PRUEBAS — Eliminar antes de producción */
+.debug-win-btn {
+  margin-top: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: #ffe8a8;
+  background: #553300;
+  border: 2px solid #aa7700;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.debug-win-btn:hover {
+  background: #774400;
+}
+
+.rival-nombre {
+  margin-top: 6px;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: #7fd4ff;
+  text-align: center;
+}
+
+.rival-panel-left {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--divider);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rival-nombre-panel {
+  font-family: var(--font-data);
+  font-size: var(--log-text-size);
+  color: #7fd4ff;
+  line-height: 1.3;
+}
+
+.rival-panel-left .heroe-desc {
+  margin-bottom: 0;
+  white-space: pre-line;
+}
+
+.rival-panel-left .rival-log-msg {
+  color: #7fd4ff;
+}
+
+.mandinga-fases {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.mandinga-fase-wrap {
+  position: relative;
+}
+
+.mandinga-fase {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #553300;
+  color: #886644;
+  background: #1a1208;
+  font-size: 11px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.45;
+  cursor: help;
+}
+
+.mandinga-fase.activa {
+  opacity: 1;
+  color: #ffcc44;
+  border-color: #cc8800;
+  box-shadow: 0 0 8px rgba(255, 180, 0, 0.5);
+}
+
+.mandinga-fase-tip-float {
+  position: fixed;
+  z-index: 500;
+  width: 230px;
+  padding: 10px 12px;
+  background: rgba(12, 8, 6, 0.97);
+  border: 2px solid #aa2222;
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.mandinga-fase-tip-titulo {
+  font-family: var(--font-data);
+  font-size: 16px;
+  color: #ff6666;
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+
+.mandinga-fase-tip-rango {
+  display: inline-block;
+  font-family: var(--font-data);
+  font-size: 12px;
+  color: #ffcc44;
+  background: rgba(80, 40, 0, 0.6);
+  border: 1px solid #664400;
+  border-radius: 3px;
+  padding: 1px 6px;
+  margin-bottom: 8px;
+}
+
+.mandinga-fase-tip-texto {
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: 14px;
+  color: var(--cream);
+  line-height: 1.35;
+}
+
+.mandinga-box {
+  background: rgba(40, 8, 8, 0.94);
+  border-color: #aa2222;
+}
+
+.mandinga-titulo {
+  color: #ff6666;
+}
+
+.mandinga-sub {
+  color: #ffcccc;
+}
+
+.mandinga-maldicion-activa {
+  margin-top: 10px;
+  padding: 6px 10px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 0.04em;
+  color: #ff8888;
+  background: rgba(60, 10, 10, 0.85);
+  border: 1px solid #aa3333;
+  border-radius: 4px;
+  box-shadow: 0 0 10px rgba(255, 60, 60, 0.25);
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+
+
+/* ── Imagen del rival: base común (también la del gaucho por defecto) ───────── */
+.rival-img {
+  width: auto;
+  height: auto;
+  max-width: 300px;
+  max-height: 240px;
+  object-fit: contain;
+  object-position: bottom center;
+  border-radius: 0;
+  mask-image: none;
+  -webkit-mask-image: none;
+  filter: drop-shadow(0 8px 24px rgba(0,0,0,0.9));
+}
+
+/* ── Estilos por personaje (SOLO desktop) ──────────────────────────────────
+   Cada lienzo tiene proporciones distintas, así que cada uno se calibra aparte.
+   - max-width / max-height: tamaño del personaje.
+   - translateY positivo = baja el personaje (la mesa le tapa más la parte baja).
+   Se limitan a desktop (ancho > 1050 y alto > 540) para no pisar el avatar
+   circular que usa el layout responsive en pantallas chicas.
+   --------------------------------------------------------------------------- */
+@media (min-width: 1051px) and (min-height: 541px) {
+
+/* En desktop la mesa va arriba (en mobile se centra). El z-index "detrás" está en la base. */
+.table-wrap { align-items: flex-start; }
+
+/* Nahuelito — lienzo cuadrado (1:1), llena el marco. Achicado y hundido para que
+   la mesa le tape la base y no quede "superpuesto". */
+.rival-img.rival-nahuelito {
+  max-width: 258px;
+  max-height: 258px;
+  transform: translateY(48px);
+}
+
+/* Mandinga — lienzo cuadrado; cap en vh para que la cabeza no se corte arriba. */
+.rival-img.rival-mandinga {
+  max-width: min(500px, 40vw);
+  max-height: min(295px, 30vh);
+  transform: translateY(42px);
+}
+
+/* Pombero — lienzo ancho (1.83:1); necesita más ancho para no quedar bajito. */
+.rival-img.rival-pomberito {
+  max-width: 470px;
+  max-height: 320px;
+  transform: translateY(38px);
+}
+
+/* Lobizón — lienzo ancho (1.83:1) con márgenes laterales; necesita más ancho. */
+.rival-img.rival-lobizon {
+  max-width: 480px;
+  max-height: 320px;
+  transform: translateY(38px);
+}
+
+/* Luz Mala — figura vertical que ocupa todo el alto del lienzo: cap chico en vh
+   para que nunca se corte contra el borde superior de la ventana. */
+.rival-img.rival-luzmala {
+  max-width: min(540px, 40vw);
+  max-height: min(235px, 25vh);
+  transform: translateY(20px);
+}
+
+/* Gaucho — rival por defecto; lienzo apaisado (1.83:1) con la figura centrada. */
+.rival-img.rival-gaucho {
+  max-width: 420px;
+  max-height: 300px;
+  transform: translateY(20px);
+}
+
+} /* fin estilos por personaje (solo desktop) */
+
+
+/* eeee cambios descripcion habilidad, falta */
+
+.character-section {
+  margin-top: 14px;
+}
+
+.character-title {
+  color: #b987ff;
+}
+
+.character-name {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-top: 6px;
+  color: #f5e6ff;
+}
+
+.character-desc {
+  margin-top: 6px;
+  font-size: .9rem;
+  line-height: 1.3;
+  color: #d8d8d8;
+}
+
+.character-status {
+  margin-top: 10px;
+  font-size: .85rem;
+  font-weight: 600;
+}
+
+.character-status.ready {
+  color: #7dff7d;
+}
+
+.character-status.used {
+  color: #ff8d8d;
+}
+
+
+/* testeo habilidades heroe*/
+
+/* Sección del héroe */
+.heroe-section {
+  border-left: 2px solid #444;
+  padding-left: 6px;
+}
+
+.heroe-nombre {
+  font-family: var(--font-data);
+  font-size: var(--log-text-size);
+  letter-spacing: 0.5px;
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+
+.heroe-desc {
+  font-family: var(--font-data);
+  font-size: var(--log-text-size);
+  color: #999;
+  line-height: 1.3;
+  margin-bottom: 8px;
+}
+
+/* Botón usar habilidad */
+.habilidad-btn {
+  font-family: var(--font-data);
+  font-size: var(--log-text-size);
+  width: 100%;
+  padding: 8px 6px;
+  border-radius: 3px;
+  border: 1px solid #333;
+  background: #161616;
+  color: #444;
+  cursor: not-allowed;
+  transition: background 0.1s, color 0.1s, border-color 0.1s;
+}
+
+.habilidad-btn.disponible {
+  background: #162210;
+  border-color: #55aa33;
+  color: #88ff44;
+  cursor: pointer;
+}
+
+.habilidad-btn.disponible:hover {
+  background: #1e3318;
+}
+
+.habilidad-btn.usada {
+  background: #111;
+  border-color: #2a3a2a;
+  color: #3a5a3a;
+  cursor: not-allowed;
+}
+
+.habilidad-btn.esperando-carta {
+  border-color: #aa66ff;
+  color: #aa66ff;
+  cursor: not-allowed;
+}
+
+/* Log de eventos */
+.heroe-log {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.heroe-log-linea {
+  font-family: var(--font-data);
+  font-size: var(--log-text-size);
+  color: #ffdd88;
+  background: #1a1400;
+  border: 1px solid #5a4400;
+  border-radius: 3px;
+  padding: 4px 6px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+/* ── Botones de info (abren mini popup) ──────────────────────────────────── */
+.info-btn {
+  font-family: var(--font-data);
+  font-size: var(--log-text-size);
+  width: 100%;
+  padding: 6px;
+  margin-bottom: 6px;
+  border-radius: 3px;
+  border: 1px solid #5a4400;
+  background: #1a1400;
+  color: #ffdd88;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.1s, border-color 0.1s;
+}
+
+.info-btn:hover {
+  background: #251c00;
+}
+
+.info-btn-eventos {
+  margin-top: 6px;
+  margin-bottom: 0;
+}
+
+/* ── Mini popup de info ───────────────────────────────────────────────────── */
+.info-popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: #000000aa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.info-popup {
+  background: #0d0b08;
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  box-shadow: 0 8px 32px #000c;
+  padding: 16px 18px;
+  max-width: 360px;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.info-popup-titulo {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+
+.info-popup-linea {
+  font-family: var(--font-data);
+  font-size: 16px;
+  color: #ffdd88;
+  background: #1a1400;
+  border: 1px solid #5a4400;
+  border-radius: 3px;
+  padding: 6px 8px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.info-popup-close {
+  font-family: var(--font-data);
+  font-size: 15px;
+  margin-top: 6px;
+  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid var(--gold);
+  background: #1a1206;
+  color: var(--gold);
+  cursor: pointer;
+}
+
+.info-popup-close:hover {
+  background: #2a1d0a;
+}
+
+/* Carta seleccionada (Manipulador) */
+.carta-seleccionada {
+  filter: drop-shadow(0 0 8px #aa44ff) drop-shadow(0 0 3px #aa44ff);
+}
+
+/* Hint del Manipulador sobre el abanico */
+.manipulador-hint {
+  position: absolute;
+  bottom: 188px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: "Jersey 10", monospace;
+  font-size: 15px;
+  color: #cc88ff;
+  background: #1a0a2a;
+  border: 1px solid #aa44ff;
+  border-radius: 4px;
+  padding: 5px 12px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* ── Responsive: desktop mediano (1100–1400px) ───────────────────────────── */
+@media (max-width: 1400px) {
+  .side-panel { width: 155px; }
+  .table-surface { width: 540px; height: 400px; }
+  .fan-wrap { width: 310px; height: 148px; }
+  .fan-card { width: 82px; height: 118px; margin-left: -41px; }
+  .card-back-img { height: 84px; }
+  .rival-card-face-img { height: 84px; }
+  .baza-slot.far-slot { min-height: 106px; }
+  .baza-slot.near-slot { min-height: 112px; }
+  .rival-hand { margin-top: 30px; }
+  .bubble-humano { bottom: 174px; }
+  .turno-badge { font-size: 14px; }
+  .envido-reveal-slot { width: 86px; }
+}
+
+@media (max-width: 1200px) {
+  .side-panel { width: 140px; padding: 10px 8px; }
+  .action-btn { font-size: 16px; padding: 7px 5px; }
+  .table-surface { width: 480px; height: 360px; }
+  .fan-wrap { width: 260px; height: 126px; margin-top: 8px; }
+  .fan-card { width: 68px; height: 98px; margin-left: -34px; }
+  .scoreboard { padding: 8px 6px; }
+  .score-title { font-size: 8px; }
+  .score-row { font-size: 16px; }
+  .state-section { padding: 6px 8px; }
+  .state-title { font-size: 10px; }
+  .habilidad-btn { padding: 8px 6px; }
+  .back-btn { font-size: 15px; }
+
+  /* Restaurar valores previos al agrandado desktop: de acá para abajo
+     el layout queda idéntico a como estaba antes. */
+  :host { --log-text-size: 15px; }
+  .arena { padding-top: 160px; }
+  .card-back-img { height: 80px; }
+  .rival-card-face-img { height: 80px; }
+  .baza-slot.far-slot,
+  .baza-slot.near-slot { min-height: 113px; }
+  .rival-hand { margin-top: 40px; }
+  .bubble { font-size: 18px; }
+  .bubble-humano { bottom: 168px; }
+  .rival-label { font-size: 14px; }
+  .turno-badge { font-size: 13px; }
+  .baza-winner { font-size: 12px; }
+  .manipulador-hint { bottom: 170px; font-size: 14px; }
+  .envido-reveal-slot { width: 80px; }
+  .envido-reveal-titulo { font-size: 9px; }
+}
+
+@media (max-width: 1050px) {
+  .side-panel { width: 122px; padding: 8px 6px; gap: 5px; }
+  .action-btn { font-size: 14px; padding: 6px 4px; }
+  .table-surface { width: 420px; height: 310px; }
+  .fan-wrap { width: 230px; height: 110px; }
+  .fan-card { width: 58px; height: 84px; margin-left: -29px; }
+  .far-card-img { height: 46px; }
+  .near-card-img { height: 66px; }
+  .baza-slot.far-slot  { min-height: 46px; }
+  .baza-slot.near-slot { min-height: 66px; }
+  .rival-portrait {
+    width: 56px;
+    height: 56px;
+    border: 2px solid #aa4444;
+    border-radius: 50%;
+    background: #1a0808;
+    box-shadow: 0 0 10px #aa444488;
+    overflow: hidden;
+  }
+  .rival-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+  .rival-zone { top: 50%; left: 50%; transform: translate(-50%, -240px); z-index: 5; }
+  .arena { padding-top: 75px; }
+  .rival-hand { margin-top: 8px; }
+  .scoreboard { padding: 6px 4px; }
+  .score-title { font-size: 7px; }
+  .score-row { font-size: 14px; }
+  :host { --log-text-size: 13px; }
+  .back-btn { font-size: 14px; padding: 6px 4px; }
+}
+
+/* ── Overlay: rotá el dispositivo (solo portrait en mobile) ───────────────── */
+.rotate-overlay {
+  display: none;
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .rotate-overlay {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    background: #080604ee;
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+}
+
+.rotate-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  animation: rotateHint 1.6s ease-in-out infinite;
+}
+
+.rotate-icon {
+  font-size: 64px;
+  transform-origin: center;
+}
+
+.rotate-text {
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  color: #ffdd44;
+  text-align: center;
+}
+
+.rotate-sub {
+  font-family: var(--font-data);
+  font-size: 18px;
+  color: #aaa;
+  text-align: center;
+}
+
+@keyframes rotateHint {
+  0%, 100% { transform: rotate(0deg); }
+  40%       { transform: rotate(90deg); }
+  60%       { transform: rotate(90deg); }
+}
+
+/* ── Responsive mobile landscape ─────────────────────────────────────────── */
+@media (max-width: 900px) and (orientation: landscape) {
+  .side-panel { width: 130px; padding: 8px 6px; }
+  .action-btn { font-size: 15px; padding: 6px 4px; min-height: 44px; }
+  .fan-wrap { height: 110px; width: 240px; margin-top: 4px; }
+  .fan-card { width: 60px; height: 86px; margin-left: -30px; }
+  .fan-card-img { width: 120%; height: 120%; }
+  .arena { padding-top: 52px; }
+  .table-wrap { perspective: 600px; margin-top: 4px; }
+  .table-surface { width: 420px; height: 300px; }
+  .far-card-img { height: 44px; }
+  .near-card-img { height: 64px; }
+  .baza-slot.far-slot  { min-height: 44px; }
+  .baza-slot.near-slot { min-height: 64px; }
+  .back-btn { min-height: 44px; font-size: 15px; }
+  .habilidad-btn { min-height: 44px; }
+  .score-title { font-size: 8px; }
+  .score-row { font-size: 16px; }
+  :host { --log-text-size: 13px; }
+}
+
+/* ── Pantalla baja (cualquier dispositivo < 540px alto) ─────────────────── */
+@media (max-height: 540px) {
+  .side-panel { width: 126px; padding: 6px 5px; gap: 4px; }
+  .action-btn { font-size: 13px; padding: 5px 3px; min-height: 36px; }
+  .arena { padding-top: 40px; }
+  .rival-portrait {
+    width: 48px; height: 48px;
+    border: 2px solid #aa4444;
+    border-radius: 50%;
+    background: #1a0808;
+    overflow: hidden;
+    box-shadow: 0 0 8px #aa444488;
+  }
+  .rival-img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+  .rival-zone { top: 50%; left: 50%; transform: translate(-50%, -212px); z-index: 5; }
+  .rival-hand { margin-top: 4px; }
+  .bubble { top: 50px; left: calc(100% + 8px); font-size: 13px; }
+  .table-wrap { perspective: 500px; margin-top: 2px; }
+  .table-surface { width: 330px; height: 224px; }
+  .far-card-img { height: 32px; }
+  .near-card-img { height: 48px; }
+  .baza-slot.far-slot  { min-height: 32px; }
+  .baza-slot.near-slot { min-height: 48px; }
+  .fan-wrap { height: 92px; width: 200px; margin-top: 2px; }
+  .fan-card { width: 50px; height: 72px; margin-left: -25px; }
+  .fan-card-img { width: 100%; height: 100%; }
+  .card-back-img { height: 50px; }
+  .rival-card-face-img { height: 50px; }
+  .scoreboard { padding: 6px 5px; gap: 3px; }
+  .score-title { font-size: 8px; }
+  .score-row { font-size: 16px; }
+  .tally-svg { height: 92px; }
+  .state-section { padding-top: 4px; gap: 1px; }
+  .state-title { font-size: 7px; }
+  :host { --log-text-size: 11px; }
+  .back-btn { font-size: 13px; padding: 5px 4px; }
+  .habilidad-btn { padding: 6px 4px; }
+}
+
+/* ── Pantalla muy baja (< 400px alto, ej. teléfono landscape pequeño) ─────── */
+@media (max-height: 400px) {
+  .side-panel { width: 112px; padding: 4px; gap: 3px; }
+  .action-btn { font-size: 12px; padding: 4px 2px; min-height: 30px; }
+  .arena { padding-top: 30px; }
+  .rival-portrait { width: 32px; height: 32px; font-size: 16px; }
+  .rival-zone { top: 50%; left: 50%; transform: translate(-50%, -166px); z-index: 5; }
+  .rival-label { display: none; }
+  .table-wrap { margin-top: 1px; }
+  .table-surface { width: 300px; height: 206px; }
+  .fan-wrap { height: 88px; width: 195px; margin-top: 1px; }
+  .fan-card { width: 48px; height: 70px; margin-left: -24px; }
+  .state-section { display: none; }
+  /* La sección del héroe comparte .state-section pero debe seguir visible en mobile */
+  .state-section.heroe-section { display: flex; padding: 2px 0 2px 4px; gap: 2px; }
+  .heroe-section .heroe-desc { display: none; }
+  .heroe-nombre { font-size: 8px; }
+  .info-btn { font-size: 9px; padding: 3px 2px; }
+  .habilidad-btn { min-height: 28px; padding: 3px 2px; font-size: 10px; }
+  .tally-svg { height: 76px; }
+  .score-row { font-size: 14px; }
+  .score-title { font-size: 7px; }
+}
+
+/* ── Pantalla muy estrecha (< 640px ancho, tablet portrait con game) ──────── */
+@media (max-width: 640px) {
+  .side-panel { width: 90px; padding: 6px 4px; gap: 4px; }
+  .action-btn { font-size: 13px; padding: 6px 3px; }
+  .table-surface { width: min(360px, 55vw); height: 260px; }
+  .fan-wrap { width: min(200px, 40vw); }
+  .score-title { font-size: 6px; }
+  :host { --log-text-size: 13px; }
+
+  /* Gaucho: avatar pequeño en mobile */
+  .rival-zone { top: 50%; left: 50%; transform: translate(-50%, -215px); z-index: 5; }
+  .rival-portrait {
+    width: 56px;
+    height: 56px;
+    border: 2px solid #aa4444;
+    border-radius: 50%;
+    background: #1a0808;
+    box-shadow: 0 0 10px #aa444488;
+    overflow: hidden;
+  }
+  .rival-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+  .arena { padding-top: 70px; }
+  .rival-hand { margin-top: 8px; }
+  .bubble { top: 60px; left: calc(100% + 8px); font-size: 14px; }
+}
+
+/* Touch: estados activos explícitos para dispositivos táctiles */
+@media (pointer: coarse) {
+  .fan-card:active:not(.hidden):not(.played-out) {
+    transform: translateX(var(--xoff)) rotate(var(--angle)) translateY(-16px) scale(0.97);
+    filter: brightness(1.15);
+  }
+
+  .action-btn:not(.disabled):active {
+    background: #3a3020;
+    transform: scale(0.95);
+  }
+
+  .go-btn:active {
+    transform: scale(0.93);
+  }
+}
+
+/* ── Confirmar salir ──────────────────────────────────────────────────────── */
+.confirm-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  animation: fadeIn 0.15s ease;
+}
+
+.confirm-box {
+  background: #0e0c08;
+  border: 2px solid #5a4020;
+  outline: 1px solid rgba(200, 144, 48, 0.2);
+  outline-offset: 4px;
+  padding: 36px 40px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-width: 280px;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.9);
+}
+
+.confirm-title {
+  font-family: var(--font-data);
+  font-size: 22px;
+  color: #c89030;
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+.confirm-sub {
+  font-family: var(--font-data);
+  font-size: 15px;
+  color: #7a6040;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.confirm-btn-row {
+  display: flex;
+  gap: 16px;
+  margin-top: 6px;
+}
+
+.confirm-btn {
+  font-family: var(--font-data);
+  font-size: 17px;
+  padding: 10px 28px;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: background 0.12s, transform 0.1s;
+  letter-spacing: 1px;
+}
+
+.confirm-btn:active { transform: scale(0.96); }
+
+.confirm-btn-si {
+  background: #3a1010;
+  border: 2px solid #aa3333;
+  color: #ee6666;
+}
+
+.confirm-btn-si:hover { background: #551818; }
+
+.confirm-btn-no {
+  background: #1a1a0e;
+  border: 2px solid #5a4020;
+  color: #c89030;
+}
+
+.confirm-btn-no:hover { background: #2a2010; }
+
+/* ── Guía (modo práctica) ─────────────────────────────────────────────────── */
+
+.guia-zona {
+  position: absolute;
+  bottom: 0;
+  left: 16px;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.guia-img {
+  height: 260px;
+  width: auto;
+  filter: drop-shadow(0 4px 16px rgba(0,0,0,0.85));
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+.guia-bubble {
+  position: relative;
+  background: #fdf8ec;
+  border: 2px solid #5a4020;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-family: var(--font-data);
+  font-size: 18px;
+  color: #2a1a08;
+  max-width: 240px;
+  line-height: 1.45;
+  margin-bottom: 80px;
+  animation: bubblePop 0.2s ease-out;
+  box-shadow: 2px 3px 10px rgba(0,0,0,0.5);
+}
+
+.guia-bubble-tail {
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border: 8px solid transparent;
+  border-right-color: #5a4020;
+}
+
+.guia-bubble-tail::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 3px;
+  width: 0;
+  height: 0;
+  border: 6px solid transparent;
+  border-right-color: #fdf8ec;
+}
+
+@media (max-width: 1050px) {
+  .guia-img { height: 200px; }
+  .guia-bubble { font-size: 15px; max-width: 200px; margin-bottom: 60px; }
+}
+
+@media (max-height: 540px) {
+  .guia-img { height: 110px; }
+  .guia-bubble { font-size: 13px; max-width: 160px; padding: 6px 10px; margin-bottom: 30px; }
+}
+
+@media (max-width: 900px) and (orientation: landscape) {
+  .guia-img { height: 130px; }
+  .guia-bubble { font-size: 14px; max-width: 180px; margin-bottom: 36px; }
+}
+
+/* ── Modo Práctica ────────────────────────────────────────────────────────── */
+
+.practica-badge {
+  font-family: var(--font-pixel);
+  font-size: 6px;
+  color: #c89030;
+  letter-spacing: 1px;
+  text-align: center;
+  border: 1px solid #5a4020;
+  padding: 5px 4px;
+  background: #0d0b08;
+  border-radius: 3px;
+}
+
+/* Efecto brilla — cartas */
+@keyframes brillar {
+  0%, 100% { filter: drop-shadow(0 0 0px rgba(255, 215, 0, 0)); }
+  50%       { filter: drop-shadow(0 0 14px rgba(255, 215, 0, 1)) drop-shadow(0 0 5px rgba(255, 215, 0, 0.9)); }
+}
+
+.brilla {
+  animation: brillar 1.2s ease-in-out infinite;
+}
+
+/* Efecto brilla — botones */
+@keyframes brillar-btn {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(240, 176, 80, 0); }
+  50%       { box-shadow: 0 0 14px 4px rgba(240, 176, 80, 0.75); }
+}
+
+.brilla-btn {
+  animation: brillar-btn 1.2s ease-in-out infinite;
+}
+
+/* Globo de diálogo tutorial */
+.tutorial-bubble {
+  position: relative;
+  margin-top: 6px;
+  background: #1a1400;
+  border: 1.5px solid #c89030;
+  border-radius: 6px;
+  padding: 8px 8px 8px 8px;
+  font-family: var(--font-data);
+  font-size: 13px;
+  color: #f0d080;
+  line-height: 1.4;
+  animation: bubblePop 0.18s ease-out;
+}
+
+.tutorial-tail {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border: 7px solid transparent;
+  border-bottom-color: #c89030;
+  display: block;
+}
+
+.tutorial-tail::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: -5px;
+  border: 5px solid transparent;
+  border-bottom-color: #1a1400;
+}
+
+/* ── Skeleton de carga (combate contra jefe) ──────────────────────────────── */
+@keyframes skeleton-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.combate-skeleton {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: #0a0806;
+  overflow: hidden;
+}
+
+.skeleton-panel {
+  width: 178px;
+  flex-shrink: 0;
+  background: var(--panel-bg);
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 10;
+}
+
+.skeleton-arena {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 16px;
+}
+
+.skeleton-block {
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    #1a1510 0%,
+    #2a2218 45%,
+    #1a1510 90%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-btn {
+  height: 34px;
+  width: 100%;
+}
+
+.skeleton-rival-info {
+  height: 14px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.skeleton-rival-info.short {
+  width: 70%;
+}
+
+.skeleton-rival {
+  width: min(220px, 40vw);
+  height: min(280px, 35vh);
+  border-radius: 8px;
+}
+
+.skeleton-table {
+  width: min(520px, 85vw);
+  height: min(220px, 28vh);
+  clip-path: polygon(8% 0%, 92% 0%, 100% 100%, 0% 100%);
+  background: linear-gradient(
+    90deg,
+    #0a3d0a 0%,
+    #126012 45%,
+    #0a3d0a 90%
+  );
+  background-size: 200% 100%;
+}
+
+.skeleton-hand {
+  width: min(280px, 60vw);
+  height: 72px;
+  border-radius: 8px;
+}
+
+.skeleton-title {
+  height: 18px;
+  width: 80%;
+  margin-bottom: 4px;
+}
+
+.skeleton-score {
+  height: 28px;
+  width: 100%;
+}
+
+.skeleton-tally {
+  height: 120px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.skeleton-stat {
+  height: 36px;
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  .skeleton-panel { width: 140px; }
+  .skeleton-rival { width: min(160px, 35vw); height: min(200px, 28vh); }
+}
+
+@media (max-width: 640px) {
+  .skeleton-panel { display: none; }
+  .skeleton-arena { padding: 12px 8px; }
+}
+
+/* ── Revelación cartas envido rival (fin de mano) ─────────────────────────── */
+.envido-reveal-mesa {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.envido-reveal-titulo {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--cream);
+  text-shadow: 2px 2px 0 #000;
+  letter-spacing: 0.5px;
+}
+
+.envido-reveal-fila {
+  display: flex;
+  gap: 18px;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.envido-reveal-slot {
+  width: 92px;
+}
+
+.envido-reveal-carta {
+  animation: envido-reveal-pop 0.35s ease-out both;
+}
+
+.envido-reveal-fila .envido-reveal-carta:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.envido-reveal-fila .envido-reveal-carta:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+@keyframes envido-reveal-pop {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.rival-hand.oculto-envido-reveal {
+  opacity: 0.25;
+}

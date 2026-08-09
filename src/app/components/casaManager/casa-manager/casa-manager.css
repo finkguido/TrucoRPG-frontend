@@ -1,0 +1,122 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.contenedor-overlay-principal {
+    position: fixed; 
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh; /* en mobile, vh incluye la barra del navegador; dvh no */
+    z-index: 99999 !important;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    pointer-events: auto;
+    background-color: rgba(0, 0, 0, 0.5); 
+    padding: 12px;
+}
+
+.contenedor-modal {
+    position: relative;
+    color: #ffffff;
+    padding: 50px 16px 20px 16px; 
+    width: 100%;             
+    max-width: 940px;       
+    height: auto;
+    max-height: 95vh;
+    max-height: 95dvh;
+    text-align: center;
+    font-family: 'Jersey 20', sans-serif;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    overflow-y: auto;       
+    transition: all 0.3s ease;
+    background: transparent; 
+}
+
+.botonCerrar {
+    position: absolute;
+    top: 2px;        
+    right: 12px;     
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Jersey 20', monospace;
+    font-size: 1.3rem;
+    color: #e8aa40;
+    background: #2e1e08;
+    border: 4px solid #6a4a20;
+    box-shadow: inset -2px -2px 0px #000, 2px 2px 0px rgba(0,0,0,0.4);
+    width: 36px;
+    height: 36px;
+    cursor: pointer;
+    transition: all 0.1s ease;
+    z-index: 100;  
+}
+
+.botonCerrar:hover {
+    background: #412b0c;
+    color: #f0b050;
+    border-color: #8a6030;
+}
+
+.botonCerrar:active {
+    transform: scale(0.95);
+    box-shadow: inset 2px 2px 0px #000;
+}
+
+@media screen and (max-width: 768px) {
+    .contenedor-modal {
+        padding: 55px 12px 15px 12px;
+    }
+
+    .contenedor-modal h1,
+    .contenedor-modal h2 {
+        font-size: 1.8rem;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .contenedor-overlay-principal {
+        padding: 6px;
+    }
+
+    .contenedor-modal {
+        padding: 50px 8px 10px 8px;
+        max-height: 98vh;
+        max-height: 98dvh;
+    }
+
+    .contenedor-modal h1,
+    .contenedor-modal h2 {
+        font-size: 1.4rem;
+    }
+
+    .botonCerrar {
+        font-size: 1.1rem;
+        width: 32px;
+        height: 32px;
+        top: 8px;
+        right: 8px;
+    }
+}
+@media screen and (max-height: 500px) and (orientation: landscape) {
+    .contenedor-modal {
+        padding: 45px 12px 10px 12px;
+        max-height: 98vh;
+        max-height: 98dvh;
+    }
+
+    .botonCerrar {
+        width: 30px;
+        height: 30px;
+        font-size: 1rem;
+        top: 6px;
+        right: 6px;
+    }
+}

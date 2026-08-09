@@ -1,0 +1,22 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Jersey+20&family=Oswald:wght@200..700&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+</style>
+
+<app-header></app-header>
+<router-outlet />
+<app-footer></app-footer>
+
+<!-- Notificaciones globales (toasts) -->
+<app-toast></app-toast>
+
+<!-- Overlay: rotá el dispositivo (solo portrait en mobile, el CSS lo oculta en landscape) -->
+<div class="rotate-device-overlay">
+  <div class="rotate-device-content">
+    <div class="rotate-device-icon">📱</div>
+    <div class="rotate-device-title">Rotá el dispositivo</div>
+    <div class="rotate-device-sub">El juego se ve mejor en horizontal</div>
+    <button class="rotate-fullscreen-btn" (click)="solicitarRotacion()">
+      ⟳ Girar pantalla
+    </button>
+  </div>
+</div>
